@@ -120,6 +120,7 @@ export const ModelFamilyValues = [
   "qwen-asr",
   "qwen-tts-plus",
   "qwen-image-turbo",
+  "z-image-turbo",
   "qwen-vl-max",
   "qwen-mt-plus",
   "qwen-turbo",
@@ -416,7 +417,10 @@ export const ModelFamilyValues = [
   "seedance-mini",
   "seedance-flash",
   "seed-oss",
+  "ui-tars",
   "seed-pro",
+  "seed-translation",
+  "seed-embedding",
 
   // Ray
   "ray",
@@ -512,6 +516,7 @@ export const ModelFamilyValues = [
 
   // TNG Tech
   "tngtech",
+  "chimera",
 
   // TopazLabs
   "topazlabs",
