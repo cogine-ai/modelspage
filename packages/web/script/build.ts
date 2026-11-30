@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { RenderedPages, Providers, ProvidersV2, Models, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../src/render";
+import { RenderedPages, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../src/render";
 import {
   filterCatalogByModelType,
   filterProvidersByModelType,
@@ -96,7 +96,6 @@ for (const [route, content] of AdditionalFiles) {
   await Bun.write(path.join("./dist", route.replace(/^\//, "")), content);
 }
 
-const catalog = { models: Models, providers: Providers };
 const variants: Array<[suffix: string, filter: ModelTypeFilter]> = [
   ["", "default"],
   ["-all", "all"],
@@ -104,7 +103,7 @@ const variants: Array<[suffix: string, filter: ModelTypeFilter]> = [
 ];
 
 for (const [suffix, filter] of variants) {
-  const filtered = filterCatalogByModelType(catalog, filter);
+  const filtered = filterCatalogByModelType(CatalogV1, filter);
   await Bun.write(`./dist/_api${suffix}.json`, JSON.stringify(filtered.providers));
   await Bun.write(`./dist/_models${suffix}.json`, JSON.stringify(filtered.models));
   await Bun.write(`./dist/_catalog${suffix}.json`, JSON.stringify(filtered));

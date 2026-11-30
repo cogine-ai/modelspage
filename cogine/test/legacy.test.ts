@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ModelMetadata, Provider } from "../../packages/core/src/schema.js";
-import { legacyCatalogSchema, legacyConfigSchema, legacyResolver, withLegacy } from "../src/legacy.js";
+import { legacyCatalogSchema, legacyConfigSchema, legacyResolver, projectV1Catalog, withLegacy } from "../src/legacy.js";
 import type { Identity } from "../src/types.js";
 import valid from "../fixtures/contracts/valid-catalog-legacy.json";
 import invalid from "../fixtures/contracts/invalid-catalog-legacy.json";
@@ -51,7 +51,7 @@ test("the opt-in catalog adds only booleans and preserves IDs, order, provider m
   expect(Object.keys(enriched.models)).toEqual(Object.keys(original.models));
   expect(Object.keys(enriched.providers.host!.models)).toEqual(Object.keys(original.providers.host!.models));
   const { legacy: _, ...metadata } = enriched.models["lab/old"]!;
-  expect(metadata).toEqual(original.models["lab/old"]!);
+  expect(original.models["lab/old"]!).toEqual(metadata);
   expect(ModelMetadata.safeParse(metadata).success).toBe(true);
   expect(ModelMetadata.safeParse(enriched.models["lab/old"]).success).toBe(false);
   expect(legacyCatalogSchema.safeParse(enriched).success).toBe(true);
@@ -84,4 +84,30 @@ test("the approved list preserves the canonical total and the two protocol-limit
   }
   expect(actual.model("nace-ai/drex-v1.5")).toBe(true);
   expect(actual.model("nace-ai/drex-v2.0")).toBe(false);
+});
+
+test("v1 omits v2-only families from canonical and provider rows without dropping records", () => {
+  const { legacy: _lab, ...lab } = valid.models["lab/old"];
+  const { legacy: _old, ...old } = valid.providers.host.models.old;
+  const { legacy: _current, ...current } = valid.providers.host.models.current;
+  const input = {
+    models: { "lab/old": ModelMetadata.parse({ ...lab, family: "chimera" }) },
+    providers: { host: Provider.parse({
+      ...valid.providers.host,
+      models: { old: { ...old, family: "ui-tars" }, current: { ...current, family: "gpt" } },
+    }) },
+  };
+  const projected = projectV1Catalog(input);
+  expect(projected.models["lab/old"]).not.toHaveProperty("family");
+  expect(projected.providers.host!.models.old).not.toHaveProperty("family");
+  expect(projected.providers.host!.models.current!.family).toBe("gpt");
+  expect(input.models["lab/old"].family).toBe("chimera");
+  expect(input.providers.host.models.old!.family).toBe("ui-tars");
+
+  const withFlags = withLegacy(input, {}, resolver);
+  expect(legacyCatalogSchema.safeParse(withFlags).success).toBe(true);
+  expect(legacyCatalogSchema.safeParse({
+    ...withFlags,
+    models: { "lab/old": { ...withFlags.models["lab/old"], family: "seed-translation" } },
+  }).success).toBe(false);
 });
