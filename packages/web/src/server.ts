@@ -1,5 +1,5 @@
 import Index from "../index.html";
-import { getRenderedPage, Models, Providers, ProvidersV2, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "./render";
+import { getRenderedPage, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "./render";
 import {
   filterCatalogByModelType,
   filterModelsByModelType,
@@ -138,7 +138,7 @@ function catalogResponse(
     return Response.json({ error: error.message }, { status: 400 });
   }
 
-  const catalog = includesLegacy(url) ? CatalogWithLegacy : { models: Models, providers: Providers };
+  const catalog = includesLegacy(url) ? CatalogWithLegacy : CatalogV1;
   const value = endpoint === "experimental_v2.0_api"
     ? filterProvidersByModelType(
         providerView(ProvidersV2, includedOptIn(url.searchParams)),

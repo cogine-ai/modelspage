@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ModelFamilyValues, type ModelFamily } from "../../packages/core/src/family.js";
 import { Model, ModelMetadata, ModelShape, Provider, type Model as ProviderModel } from "../../packages/core/src/schema.js";
 import { identitySchema } from "./schema.js";
 import { identityKey, type Identity } from "./types.js";
@@ -25,8 +26,16 @@ export function legacyResolver(input: unknown) {
 }
 export type LegacyResolver = ReturnType<typeof legacyResolver>;
 
-export const legacyModelMetadataSchema = ModelMetadata.extend({ legacy: z.boolean() });
-const legacyProviderModelSchema = ModelShape.extend({ legacy: z.boolean() }).superRefine((value, ctx) => {
+// These upstream families were introduced after the published v1 enum.
+const v2OnlyFamilies = ["chimera", "seed-embedding", "seed-translation", "ui-tars", "z-image-turbo"] as const;
+type V1Family = Exclude<ModelFamily, (typeof v2OnlyFamilies)[number]>;
+const v2OnlyFamilySet: ReadonlySet<string> = new Set(v2OnlyFamilies);
+const isV1Family = (family: ModelFamily): family is V1Family => !v2OnlyFamilySet.has(family);
+const v1Families = ModelFamilyValues.filter(isV1Family);
+const v1Family = z.enum(v1Families as [V1Family, ...V1Family[]]).optional();
+
+export const legacyModelMetadataSchema = ModelMetadata.extend({ family: v1Family, legacy: z.boolean() });
+const legacyProviderModelSchema = ModelShape.extend({ family: v1Family, legacy: z.boolean() }).superRefine((value, ctx) => {
   const { legacy: _legacy, ...original } = value;
   const parsed = Model.safeParse(original);
   if (!parsed.success) for (const issue of parsed.error.issues) ctx.addIssue(issue);
@@ -42,6 +51,22 @@ export const legacyCatalogSchema = z.object({
 }).strict();
 export type LegacyCatalog = z.infer<typeof legacyCatalogSchema>;
 type Catalog = { models: Record<string, z.infer<typeof ModelMetadata>>; providers: Record<string, z.infer<typeof Provider>> };
+function projectV1Model<T extends { family?: ModelFamily }>(model: T): Omit<T, "family"> & { family?: V1Family } {
+  const { family, ...other } = model;
+  return family !== undefined && isV1Family(family) ? { ...model, family } : other;
+}
+
+/** Preserve upstream records and IDs while projecting the published v1 family enum. */
+export function projectV1Catalog(catalog: Catalog) {
+  return {
+    models: Object.fromEntries(Object.entries(catalog.models).map(([id, model]) => [id, projectV1Model(model)])),
+    providers: Object.fromEntries(Object.entries(catalog.providers).map(([id, provider]) => [id, {
+      ...provider,
+      models: Object.fromEntries(Object.entries(provider.models).map(([modelId, model]) => [modelId, projectV1Model(model)])),
+    }])),
+  };
+}
+
 type ProtocolCatalog = Record<string, { models: Record<string, { canonical_id?: string; api: Record<string, unknown> }> }>;
 
 /** v1 provider records describe the first API in the upstream resolved API list. */
@@ -54,10 +79,10 @@ export function withLegacy(catalog: Catalog, protocols: ProtocolCatalog, resolve
     return resolver.service({ provider, request_model_id, scope: { route: "public", region: "global", plan: "public", protocol } }, source.canonical_id);
   }
   return {
-    models: Object.fromEntries(Object.entries(catalog.models).map(([id, model]) => [id, { ...model, legacy: resolver.model(id) }])),
+    models: Object.fromEntries(Object.entries(catalog.models).map(([id, model]) => [id, { ...projectV1Model(model), legacy: resolver.model(id) }])),
     providers: Object.fromEntries(Object.entries(catalog.providers).map(([id, provider]) => [id, {
       ...provider,
-      models: Object.fromEntries(Object.entries(provider.models).map(([modelId, model]) => [modelId, { ...model, legacy: serviceLegacy(id, modelId, model) }])),
+      models: Object.fromEntries(Object.entries(provider.models).map(([modelId, model]) => [modelId, { ...projectV1Model(model), legacy: serviceLegacy(id, modelId, model) }])),
     }])),
   };
 }

@@ -10,7 +10,7 @@ import path from "path";
 import { extendPages, AdditionalFiles } from "../../../cogine/web/render.tsx";
 import { canonicalPageUrl, socialImageUrl } from "../../../cogine/web/site.ts";
 import { legacy } from "../../../cogine/web/legacy.ts";
-import { withLegacy } from "../../../cogine/src/legacy.ts";
+import { projectV1Catalog, withLegacy } from "../../../cogine/src/legacy.ts";
 export { AdditionalFiles };
 import {
   booleanText,
@@ -29,6 +29,7 @@ import {
 const root = path.join(import.meta.dir, "..", "..", "..");
 const Catalog = await generateCatalog(root);
 
+export const CatalogV1 = projectV1Catalog(Catalog);
 export const Models = Catalog.models;
 export const Providers = Catalog.providers;
 export const ProvidersV2 = await generateV2(path.join(root, "providers"));
