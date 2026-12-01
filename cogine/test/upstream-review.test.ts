@@ -37,7 +37,7 @@ test("missing and invalid dates stay unknown; month/year precision and future ex
 test("pinned upstream direct and resolved alias dates survive sparse publication without reviews", async () => {
   const upstream = await loadUpstream(process.cwd());
   const published = sparsePublicFacts(upstream.facts, [], [], timestamp);
-  for (const [provider, modelId, date] of [["openai", "gpt-4o-2024-08-06", "2024-08-06"], ["anthropic", "claude-sonnet-4-5", "2025-09-29"]]) {
+  for (const [provider, modelId, date] of [["openai", "gpt-4o-2024-08-06", "2024-08-06"], ["anthropic", "claude-haiku-4-5", "2025-10-15"]]) {
     const fact = published.find((entry) => entry.identity.provider === provider && entry.identity.request_model_id === modelId);
     expect(fact).toBeDefined();
     expect(fact?.release).toMatchObject({ state: "known", value: { date, precision: "day", verified: true, version_specific: true } });

@@ -91,23 +91,23 @@ test("v1 omits v2-only families from canonical and provider rows without droppin
   const { legacy: _old, ...old } = valid.providers.host.models.old;
   const { legacy: _current, ...current } = valid.providers.host.models.current;
   const input = {
-    models: { "lab/old": ModelMetadata.parse({ ...lab, family: "chimera" }) },
+    models: { "lab/old": ModelMetadata.parse({ ...lab, family: "moondream" }) },
     providers: { host: Provider.parse({
       ...valid.providers.host,
-      models: { old: { ...old, family: "ui-tars" }, current: { ...current, family: "gpt" } },
+      models: { old: { ...old, family: "daisyrose" }, current: { ...current, family: "gpt" } },
     }) },
   };
   const projected = projectV1Catalog(input);
   expect(projected.models["lab/old"]).not.toHaveProperty("family");
   expect(projected.providers.host!.models.old).not.toHaveProperty("family");
   expect(projected.providers.host!.models.current!.family).toBe("gpt");
-  expect(input.models["lab/old"].family).toBe("chimera");
-  expect(input.providers.host.models.old!.family).toBe("ui-tars");
+  expect(input.models["lab/old"].family).toBe("moondream");
+  expect(input.providers.host.models.old!.family).toBe("daisyrose");
 
   const withFlags = withLegacy(input, {}, resolver);
   expect(legacyCatalogSchema.safeParse(withFlags).success).toBe(true);
   expect(legacyCatalogSchema.safeParse({
     ...withFlags,
-    models: { "lab/old": { ...withFlags.models["lab/old"], family: "seed-translation" } },
+    models: { "lab/old": { ...withFlags.models["lab/old"], family: "minimax-asr" } },
   }).success).toBe(false);
 });
