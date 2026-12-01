@@ -129,7 +129,7 @@ for (const [suffix, filter] of variants) {
 
 // Stopgap prebuilt v2 files for the multi-type queries opencode clients send.
 for (const types of PREBUILT_TYPE_SETS) {
-  const filtered = filterProvidersByModelType(providersV2, [...types]);
+  const filtered = filterProvidersByModelType(ProvidersV2, [...types]);
   for (const included of optInSets()) {
     await Bun.write(
       `./dist/_experimental_v2.0_api${optInSuffix(included)}${typeSetSuffix(types)}.json`,

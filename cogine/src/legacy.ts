@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { ModelFamilyValues, type ModelFamily } from "../../packages/core/src/family.js";
+import type { ModelFamily } from "../../packages/core/src/family.js";
 import { Model, ModelMetadata, ModelShape, Provider, type Model as ProviderModel } from "../../packages/core/src/schema.js";
+import v1Families from "../config/legacy-v1-families.json";
 import { identitySchema } from "./schema.js";
 import { identityKey, type Identity } from "./types.js";
 
@@ -26,13 +27,9 @@ export function legacyResolver(input: unknown) {
 }
 export type LegacyResolver = ReturnType<typeof legacyResolver>;
 
-// These upstream families were introduced after the published v1 enum.
-const v2OnlyFamilies = ["chimera", "seed-embedding", "seed-translation", "ui-tars", "z-image-turbo"] as const;
-type V1Family = Exclude<ModelFamily, (typeof v2OnlyFamilies)[number]>;
-const v2OnlyFamilySet: ReadonlySet<string> = new Set(v2OnlyFamilies);
-const isV1Family = (family: ModelFamily): family is V1Family => !v2OnlyFamilySet.has(family);
-const v1Families = ModelFamilyValues.filter(isV1Family);
-const v1Family = z.enum(v1Families as [V1Family, ...V1Family[]]).optional();
+// The published v1 enum is independent of the upstream v2 family list.
+const v1FamilySet: ReadonlySet<string> = new Set(v1Families);
+const v1Family = z.enum(v1Families as [ModelFamily, ...ModelFamily[]]).optional();
 
 export const legacyModelMetadataSchema = ModelMetadata.extend({ family: v1Family, legacy: z.boolean() });
 const legacyProviderModelSchema = ModelShape.extend({ family: v1Family, legacy: z.boolean() }).superRefine((value, ctx) => {
@@ -51,9 +48,9 @@ export const legacyCatalogSchema = z.object({
 }).strict();
 export type LegacyCatalog = z.infer<typeof legacyCatalogSchema>;
 type Catalog = { models: Record<string, z.infer<typeof ModelMetadata>>; providers: Record<string, z.infer<typeof Provider>> };
-function projectV1Model<T extends { family?: ModelFamily }>(model: T): Omit<T, "family"> & { family?: V1Family } {
+function projectV1Model<T extends { family?: ModelFamily }>(model: T): Omit<T, "family"> & { family?: ModelFamily } {
   const { family, ...other } = model;
-  return family !== undefined && isV1Family(family) ? { ...model, family } : other;
+  return family !== undefined && v1FamilySet.has(family) ? { ...model, family } : other;
 }
 
 /** Preserve upstream records and IDs while projecting the published v1 family enum. */
