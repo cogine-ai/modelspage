@@ -31,7 +31,9 @@ const server = Bun.serve({
     }
     let pathname: string;
     try { pathname = decodeURIComponent(url.pathname); } catch { return new Response("Invalid path", { status: 400 }); }
-    const relative = pathname === "/" ? "_index.html" : pathname.slice(1);
+    const relative = pathname === "/" ? "_index.html"
+      : pathname === "/experimental/v2.0/index.json" ? `_experimental_v2.0_index${optInSuffix(includedOptIn(url.searchParams))}.json`
+      : pathname.slice(1);
     const path = resolve(root, relative);
     if (!path.startsWith(root + sep)) return new Response("Not found", { status: 404 });
     let file = Bun.file(path);

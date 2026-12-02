@@ -42,7 +42,9 @@ const revisionPath = /^\/v1\/revisions\/[a-f0-9]{64}\/catalog\.json$/;
 const manifestCache = "public, max-age=0, must-revalidate";
 const revisionCache = "public, max-age=31536000, immutable";
 const publicApis = new Set(["/api.json", "/models.json", "/catalog.json", "/model-schema.json", "/experimental/v2.0/api.json", "/rankings.json", "/rankings.schema.json", "/catalog-legacy.schema.json"]);
-const publicDataPath = (pathname: string) => publicApis.has(pathname) || pathname === manifestPath || revisionPath.test(pathname);
+const v2IndexPath = "/experimental/v2.0/index.json";
+const v2ProviderPrefix = "/experimental/v2.0/providers/";
+const publicDataPath = (pathname: string) => publicApis.has(pathname) || pathname === v2IndexPath || pathname.startsWith(v2ProviderPrefix) || pathname === manifestPath || revisionPath.test(pathname);
 
 function cors(headers: Headers) {
   headers.set("Access-Control-Allow-Origin", "*");
@@ -174,6 +176,19 @@ async function route(request: Request, env: Env) {
       $id: new URL("/model-schema.json", url).href,
       $defs: { Model: { type: "string", enum: Object.entries(providers).flatMap(([provider, value]) => Object.keys(value.models).map(model => `${provider}/${model}`)).sort(), description: "AI model identifier in provider/model format" } },
     }, 200, { "Cache-Control": "public, max-age=3600" });
+  }
+  if (url.pathname === v2IndexPath) {
+    const suffix = optInSuffix(includedOptIn(url.searchParams));
+    const response = await env.ASSETS.fetch(assetRequest(request, `/_experimental_v2.0_index${suffix}.json`));
+    if (response.headers.get("Content-Type")?.includes("text/html")) return json({ error: "Catalog data is unavailable" }, 404);
+    return response;
+  }
+  if (url.pathname.startsWith(v2ProviderPrefix)) {
+    const response = await env.ASSETS.fetch(assetRequest(request, url.pathname));
+    if (response.status === 404 || response.headers.get("Content-Type")?.includes("text/html")) {
+      return json({ error: "Provider not found" }, 404);
+    }
+    return response;
   }
   const response = await env.ASSETS.fetch(request);
   return response.status === 404 && url.pathname.startsWith("/logos/")
