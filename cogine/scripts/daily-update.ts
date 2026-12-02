@@ -64,7 +64,15 @@ async function trustedSync(candidate: string) {
   const child = Bun.spawn([process.execPath, "--no-env-file", `--config=${configuration}`, `--tsconfig-override=${join(trustedRoot, "cogine/tsconfig.json")}`, join(trustedRoot, "cogine/scripts/sync-upstream.ts"), "--merge"], { cwd: candidate, env, stdout: "pipe", stderr: "pipe" });
   // Imported source and parser output are never forwarded to a public workflow log.
   const [code] = await Promise.all([child.exited, new Response(child.stdout).arrayBuffer(), new Response(child.stderr).arrayBuffer()]);
-  if (code) throw new Error("Upstream merge requires manual resolution; the previous reviewed inputs remain unchanged");
+  if (!code) return;
+  const mergeHead = await git(candidate, ["rev-parse", "--verify", "MERGE_HEAD"], true);
+  const conflicts = await git(candidate, ["diff", "--name-only", "--diff-filter=U", "-z"], true);
+  const files = conflicts.stdout.split("\0").filter(Boolean);
+  if (mergeHead.code === 0 && /^[a-f0-9]{40}$/.test(mergeHead.stdout) && conflicts.code === 0 && files.length) {
+    const paths = files.filter(file => /^[a-zA-Z0-9_./@+ -]{1,240}$/.test(file)).slice(0, 20);
+    throw new Error(`Upstream merge conflict at ${mergeHead.stdout} in ${files.length} file(s): ${JSON.stringify(paths)}. The previous reviewed inputs remain unchanged`);
+  }
+  throw new Error(`Upstream sync failed (exit ${code}) without recorded conflict files. The previous reviewed inputs remain unchanged`);
 }
 
 function outsideCandidate(candidate: string, packet: string) {

@@ -82,6 +82,26 @@ function environment() {
 }
 const request = (env: Env, path: string, init?: RequestInit) => worker.fetch(new Request(base + path, init), env);
 
+test("v2 routes serve the selected index and provider shard without an HTML fallback", async () => {
+  const { env, files } = environment();
+  const index = "/experimental/v2.0/index.json";
+  const shard = "/experimental/v2.0/providers/host-a.json";
+  files.set("/_experimental_v2.0_index.json", { body: '{"providers":["host-a"]}', type: "application/json", etag: '"index"' });
+  files.set("/_experimental_v2.0_index-include-openai-codex.json", { body: '{"providers":["host-a","openai-codex"]}', type: "application/json" });
+  files.set(shard, { body: '{"id":"host-a"}', type: "application/json" });
+  expect(await (await request(env, index)).json()).toEqual({ providers: ["host-a"] });
+  expect(await (await request(env, index + "?include=openai-codex")).json()).toEqual({ providers: ["host-a", "openai-codex"] });
+  expect((await request(env, index, { headers: { "If-None-Match": '"index"' } })).status).toBe(304);
+  const provider = await request(env, shard);
+  expect(provider.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  expect(await provider.json()).toEqual({ id: "host-a" });
+  const unknown = "/experimental/v2.0/providers/unknown.json";
+  files.set(unknown, { body: "<h1>Not found</h1>", type: "text/html" });
+  const missing = await request(env, unknown);
+  expect(missing.status).toBe(404);
+  expect(await missing.json()).toEqual({ error: "Provider not found" });
+});
+
 test("legacy is opt-in in every catalog view, including repeated filters, cached assets and HEAD", async () => {
   const { env } = environment();
   const original = await (await request(env, "/catalog.json?type=all")).json();

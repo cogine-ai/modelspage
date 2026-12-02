@@ -1,7 +1,9 @@
 #!/usr/bin/env bun
 
-import { RenderedPages, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../src/render";
+import { RenderedPages, ProvidersV2 as providersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../src/render";
 import {
+  buildCatalogIndexV2,
+  buildProviderShardsV2,
   filterCatalogByModelType,
   filterProvidersByModelType,
   MODEL_TYPES,
@@ -119,7 +121,7 @@ for (const [suffix, filter] of variants) {
       `./dist/_experimental_v2.0_api${optInSuffix(included)}${suffix}.json`,
       JSON.stringify(
         filterProvidersByModelType(
-          providerView(ProvidersV2, included),
+          providerView(providersV2, included),
           filter === "default" ? "all" : filter,
         ),
       ),
@@ -129,13 +131,26 @@ for (const [suffix, filter] of variants) {
 
 // Stopgap prebuilt v2 files for the multi-type queries opencode clients send.
 for (const types of PREBUILT_TYPE_SETS) {
-  const filtered = filterProvidersByModelType(ProvidersV2, [...types]);
+  const filtered = filterProvidersByModelType(providersV2, [...types]);
   for (const included of optInSets()) {
     await Bun.write(
       `./dist/_experimental_v2.0_api${optInSuffix(included)}${typeSetSuffix(types)}.json`,
       JSON.stringify(providerView(filtered, included)),
     );
   }
+}
+
+// Per-provider static v2 shards and opt-in-aware manifest files.
+const shardsV2 = buildProviderShardsV2(providersV2);
+await fs.mkdir("./dist/experimental/v2.0/providers", { recursive: true });
+for (const shard of Object.values(shardsV2)) {
+  await Bun.write(`./dist/experimental/v2.0/providers/${shard.id}.json`, shard.json);
+}
+for (const included of optInSets()) {
+  await Bun.write(
+    `./dist/_experimental_v2.0_index${optInSuffix(included)}.json`,
+    JSON.stringify(buildCatalogIndexV2(providerView(shardsV2, included))),
+  );
 }
 
 await fs.rm("./dist/index.html", { force: true });
