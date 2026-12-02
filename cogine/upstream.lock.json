@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/anomalyco/models.dev",
   "default_branch_at_import": "dev",
-  "commit": "c01eeba3ad1b3ea17a94221a85e5c044658d7bc7",
-  "commit_time": "2026-12-01T01:13:46Z",
+  "commit": "9c5b68f612a8860d8e335bcb60d025cec85cbbea",
+  "commit_time": "2026-12-02T08:26:14-06:00",
   "imported_at": "2026-10-25T17:55:41Z",
   "api_snapshot": null,
   "license": "MIT",
   "note": "Full Git history imported into an initially empty origin. This identifies the code/catalog tree, not a separately fetched models.dev API snapshot. The imported default branch is an observation; sync discovers remote HEAD each time.",
   "default_branch_at_last_sync": "dev",
-  "synced_at": "2026-12-01T02:32:33.340Z"
+  "synced_at": "2026-12-02T14:50:32.268Z"
 }
