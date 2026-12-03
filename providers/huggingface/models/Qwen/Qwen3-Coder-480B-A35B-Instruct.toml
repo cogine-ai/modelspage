@@ -6,9 +6,7 @@ base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
 [capabilities]
 tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 256_000
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -17,7 +15,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.35
+price = 0.3
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 1.5
+price = 1
