@@ -86,6 +86,7 @@ export const ModelFamilyValues = [
   "glmv-turbo",
   "glm-turbo",
   "glm-image",
+  "glm-ocr",
   "glm-embedding",
   "glm-z",
 
@@ -833,6 +834,8 @@ export const ModelFamilyValues = [
   "skyfall",
   "sonar-reasoning-pro",
   "span",
+  "subq-savant",
+  "subq-snap",
   "text2vec",
   "toast",
   "trinity-large",
