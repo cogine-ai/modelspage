@@ -47,6 +47,7 @@ const CANONICAL_BASE_MODEL_OVERRIDES = {
   "anthropic/claude-opus-4.8-fast": "anthropic/claude-opus-4-8",
   "typesafe/jev-1.13": "typesafe/jev-1.13.0",
   "~typesafe/jev-latest": "typesafe/jev-latest",
+  "tngtech/deepseek-r1t2-chimera": "tngtech/deepseek-tng-r1t2-chimera",
 } as const;
 
 const DECISION_DESCRIPTION = "Decision model for typed evaluation of shared state";
@@ -90,6 +91,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   moonshotai: { provider: "moonshotai", metadata: "moonshotai" },
   openai: { provider: "openai", metadata: "openai" },
   nvidia: { provider: "nvidia", metadata: "nvidia" },
+  "particle-ai": { provider: "particle-ai", metadata: "particle-ai" },
   qwen: { provider: "alibaba", metadata: "alibaba" },
   sakana: { provider: "sakana", metadata: "sakana" },
   stepfun: { provider: "stepfun", metadata: "stepfun" },
@@ -689,6 +691,7 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/rerank-5-pro": "cohere/rerank-v5.0-pro",
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
+  "cohere/embed-v4": "cohere/embed-v4.0",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",
@@ -730,8 +733,13 @@ const MEDIA_LAB_PREFIXES: Record<string, string> = {
 // Microsoft's prices ("$0.10 per hour" for MAI-Transcribe-2):
 // https://openrouter.ai/microsoft/mai-transcribe-1.5
 // https://openrouter.ai/microsoft/mai-transcribe-2
+// https://openrouter.ai/microsoft/mai-transcribe-2.5 ("$0.10/hour", "$0.10 per hour of audio" at https://microsoft.ai/news/mai-transcribe-2-5/)
 // https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-highest-quality-transcription-at-the-fastest-speed-and-lowest-c/4550972
-const HOURLY_TRANSCRIPTION = new Set(["microsoft/mai-transcribe-1.5", "microsoft/mai-transcribe-2"]);
+const HOURLY_TRANSCRIPTION = new Set([
+  "microsoft/mai-transcribe-1.5",
+  "microsoft/mai-transcribe-2",
+  "microsoft/mai-transcribe-2.5",
+]);
 
 // https://openrouter.ai/docs/guides/overview/multimodal/image-generation (output_format)
 const IMAGE_OUTPUT: Record<string, string> = {
