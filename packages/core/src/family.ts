@@ -87,6 +87,7 @@ export const ModelFamilyValues = [
   "glm-turbo",
   "glm-image",
   "glm-ocr",
+  "glm-tts",
   "glm-embedding",
   "glm-z",
 
@@ -379,6 +380,9 @@ export const ModelFamilyValues = [
   "sarvam",
   "sarvam-prism",
 
+  // Gnani AI
+  "evon",
+
   // Falcon
   "falcon",
 
@@ -669,6 +673,7 @@ export const ModelFamilyValues = [
   "cohere-rerank-fast",
   "cohere-rerank-pro",
   "cohere-transcribe",
+  "cohere-transcribe-nano",
   "command-a-plus",
   "command-r-plus",
   "csm",
@@ -710,6 +715,7 @@ export const ModelFamilyValues = [
   "flux-video",
   "fugu-max",
   "fugu-ultra",
+  "granite-embedding",
   "granite-micro",
   "granite-small",
   "heygen-avatar",
@@ -797,6 +803,8 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "orion-plus",
+  "orion-pro",
   "orpheus",
   "p-image-edit",
   "paddleocr",
