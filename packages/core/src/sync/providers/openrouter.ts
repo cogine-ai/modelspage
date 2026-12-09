@@ -59,7 +59,7 @@ const OUTPUT_LIMIT_OVERRIDES: Record<string, number> = {
 // OpenRouter fills max_completion_tokens with 90% of the context when a host publishes no
 // output cap (943,718 of 1,048,576; 942,818 of GPT-4.1 Nano's 1,047,576, where OpenAI caps
 // output at 32,768). It isn't a real limit, so the lab's output is used instead.
-export function isPlaceholderOutputLimit(model: OpenRouterModel) {
+export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_length" | "top_provider">) {
   const output = model.top_provider.max_completion_tokens;
   if (output === null) return false;
   return [model.context_length, model.top_provider.context_length]
@@ -69,13 +69,20 @@ export function isPlaceholderOutputLimit(model: OpenRouterModel) {
 // OpenRouter's metadata still lists the preview's efforts for these models, but requests
 // are rejected upstream. Mistral Large 4: `none` returns 400 "supported values: high, low,
 // medium" and `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// Amazon Ergo 1.0: OpenRouter lists reasoning as mandatory with no efforts, but Ergo takes
+// low|medium|high|xhigh|max (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html),
+// as the amazon/ergo-1.0 route's hand-authored file records. Its :tee route is the same model.
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
+  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
 };
 
 const CANONICAL_PROVIDER_PREFIXES = {
   alibaba: { provider: "alibaba", metadata: "alibaba" },
+  amazon: { provider: "amazon-bedrock", metadata: "amazon" },
   anthropic: { provider: "anthropic", metadata: "anthropic" },
+  baseten: { provider: "baseten", metadata: "baseten" },
   "bytedance-seed": { provider: "bytedance-seed", metadata: "bytedance-seed" },
   cohere: { provider: "cohere", metadata: "cohere" },
   deepseek: { provider: "deepseek", metadata: "deepseek" },
@@ -84,6 +91,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },
+  microsoft: { provider: "microsoft", metadata: "microsoft" },
   minimax: { provider: "minimax", metadata: "minimax" },
   mistralai: { provider: "mistral", metadata: "mistral" },
   "nace-ai": { provider: "nace-ai", metadata: "nace-ai" },
@@ -93,9 +101,12 @@ const CANONICAL_PROVIDER_PREFIXES = {
   nvidia: { provider: "nvidia", metadata: "nvidia" },
   "particle-ai": { provider: "particle-ai", metadata: "particle-ai" },
   qwen: { provider: "alibaba", metadata: "alibaba" },
+  radixark: { provider: "radixark", metadata: "radixark" },
+  ricursiveai: { provider: "ricursiveai", metadata: "ricursiveai" },
   sakana: { provider: "sakana", metadata: "sakana" },
   stepfun: { provider: "stepfun", metadata: "stepfun" },
   "stepfun-ai": { provider: "stepfun", metadata: "stepfun" },
+  subquadratic: { provider: "subq", metadata: "subquadratic" },
   tencent: { provider: "tencent", metadata: "tencent" },
   thinkingmachines: { provider: "thinkingmachines", metadata: "thinkingmachines" },
   "x-ai": { provider: "xai", metadata: "xai" },
@@ -661,7 +672,8 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
     "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
     "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
-    "# and input_video. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output",
+    "# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -700,6 +712,8 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
   "cohere/embed-v4": "cohere/embed-v4.0",
+  "cohere/transcribe-2": "cohere/cohere-transcribe-2.0",
+  "cohere/transcribe-2-nano": "cohere/cohere-transcribe-2.0-nano",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",
@@ -858,7 +872,7 @@ export function imageCost(model: OpenRouterModel) {
   return groups.size === 0 ? cost : undefined;
 }
 
-type VideoSku = { target: "output" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
+type VideoSku = { target: "output" | "input" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
 
 const VIDEO_RESOLUTION = "(360p|480p|720p|768p|1080p|2k|4k)";
 const VIDEO_MODES: Record<string, string> = {
@@ -888,6 +902,11 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   let match = new RegExp(`^cents_per_(?:second_output|video_output_second)(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
     return { target: "output", unit: "second", price: cents, when: videoWhen({ resolution: videoResolution(match[1]) }) };
+  }
+  // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
+  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return { target: "input", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
   match = new RegExp(`^cents_per_second_video_continuation(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
@@ -940,13 +959,22 @@ export function videoCost(skus: Record<string, string> | undefined) {
   }
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
+  const inputs = parsed.filter((sku) => sku.target === "input");
   if (images.length > 1 || outputs.length === 0 || new Set(outputs.map((sku) => sku.unit)).size > 1) return undefined;
+  const input = inputs.length === 0 ? undefined : tieredVideoPrice(inputs);
+  const output = tieredVideoPrice(outputs);
+  return {
+    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
+    video: { ...(input === undefined ? {} : { input }), output },
+  };
+}
 
-  const base = outputs.find((sku) => Object.keys(sku.when).length === 0) ?? outputs[0]!;
+function tieredVideoPrice(skus: VideoSku[]) {
+  const base = skus.find((sku) => Object.keys(sku.when).length === 0) ?? skus[0]!;
   const matches = (when: Record<string, unknown>, target: Record<string, unknown>) =>
     Object.entries(when).every(([key, value]) => target[key] === value);
   const applied: VideoSku[] = [];
-  const rest = outputs
+  const rest = skus
     .filter((sku) => sku !== base)
     .sort((a, b) => Object.keys(a.when).length - Object.keys(b.when).length);
   for (const sku of rest) {
@@ -960,10 +988,7 @@ export function videoCost(skus: Record<string, string> | undefined) {
     when: Object.fromEntries(Object.entries(sku.when).map(([key, value]) => [key, { equals: value }])),
     price: sku.price,
   }));
-  return {
-    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
-    video: { output: unitPrice(base.unit, base.price, overrides) },
-  };
+  return unitPrice(base.unit, base.price, overrides);
 }
 
 export function mediaType(model: OpenRouterModel): MediaType | undefined {

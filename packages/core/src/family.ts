@@ -114,6 +114,7 @@ export const ModelFamilyValues = [
   "gte",
   "qwen-image-pro",
   "happyhorse",
+  "happywan",
   "qwen-omni",
   "qwen-embedding-flash",
   "qwen-coder-flash",
@@ -135,6 +136,7 @@ export const ModelFamilyValues = [
   "qwen-omni-realtime",
   "qwen-livetranslate",
   "qwen-tts",
+  "qwen-decision",
 
   // DeepReinforce
   "ornith",
@@ -621,6 +623,7 @@ export const ModelFamilyValues = [
   "mimo-pro-free",
   "minimax-m-flash-free",
   "minimax-m-free",
+  "muse-ember-free",
   "muse-glimmer-free",
   "muse-spark-free",
   "nemotron-embed-free",
@@ -651,6 +654,7 @@ export const ModelFamilyValues = [
   "apodex-mini",
   "arrow",
   "assemblyai-universal",
+  "assemblyai-tts",
   "asure",
   "aya",
   "aya-tiny",
