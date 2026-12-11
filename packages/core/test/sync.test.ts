@@ -8217,7 +8217,7 @@ test("syncs OpenRouter media models with no supported parameters and skips negat
       modalities: { input: ["text"], output: ["audio/mpeg", "audio/pcm"] },
       capabilities: { tools: { supported: false }, reasoning: { supported: false } },
       limit: { context: 0, output: 0 },
-      api: { speech: { base_url: "https://openrouter.ai/api/v1", sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-speech" } } },
+      api: { speech: { base_url: "https://openrouter.ai/api/v1", sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/speech" } } },
       cost: { text: { input: { unit: "character", price: 15 } } },
     },
   });
@@ -8248,7 +8248,7 @@ test("factors OpenRouter media models onto lab files and authors their API proto
     api: {
       transcriptions: {
         base_url: "https://openrouter.ai/api/v1",
-        sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-transcription" },
+        sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions" },
       },
     },
     cost: { audio: { input: { unit: "second", price: 0.0001 } } },
@@ -8317,7 +8317,7 @@ test("OpenRouter transcription routes on chat labs take the endpoint's capabilit
     api: {
       transcriptions: {
         base_url: "https://openrouter.ai/api/v1",
-        sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-transcription" },
+        sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions" },
       },
     },
   });
