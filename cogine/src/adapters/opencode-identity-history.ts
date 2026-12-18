@@ -19,6 +19,11 @@ function routeFiles(root: string, pin: string): Map<string, RouteFile> {
   return files;
 }
 
+export function openCodeHistoryAnchor(root: string, pin: string, firstDay: string): string {
+  const midnight = Date.parse(firstDay + "T00:00:00Z") / 1000;
+  return git(root, "rev-list", "--first-parent", "-1", `--before=${midnight - 1}`, pin).trim();
+}
+
 /** Resolve UTC buckets against the catalog states covering each day, including all
  * changes between its endpoints. Catalog observation time is not traffic-cutover
  * time, so a bucket seeing a change cannot establish an exact model version. */
@@ -28,7 +33,7 @@ export function openCodeDailyIdentities(
   if (!dates.length || !ids.length) return {};
   const firstDay = dates[0]!;
   const midnight = Date.parse(firstDay + "T00:00:00Z") / 1000;
-  const anchor = git(root, "rev-list", "--first-parent", "-1", `--before=${midnight - 1}`, pin).trim();
+  const anchor = openCodeHistoryAnchor(root, pin, firstDay);
   if (!anchor) return {};
   const tipFiles = routeFiles(root, pin);
   const current = new Map(rows.map(row => [metricPairKey(row.provider_id, row.id), row.canonical_id]));
