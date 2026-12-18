@@ -8,7 +8,9 @@ import { OpenRouterConfig, validateOpenRouterSnapshot, type PopularityEntry } fr
 import { coverageMarkdown, coverageReport, type CoverageReport } from "./coverage.js";
 import { openRankingInput } from "./ranking-input.js";
 import { reviewedRankUsage } from "./ranking-collect.js";
-import { applyRankings } from "./rankings.js";
+import { applyRankings, rankingDates } from "./rankings.js";
+import { aaAssociationReviewsSchema } from "./metric-identity.js";
+import { openCodeDailyIdentities } from "./adapters/opencode-identity-history.js";
 import { observedPopularityPolicySchema } from "./observed-popularity.js";
 import type { RankSourceSnapshot } from "./adapters/rank-sources.js";
 
@@ -122,7 +124,17 @@ export async function build(options: BuildOptions): Promise<{ bundle: Bundle; ma
     const snapshots = rankingInput.snapshots.map(snapshot => ({ ...snapshot, usage: usage.get(snapshot.source_id) ?? { collection: "unverified", redistribution: "unverified", evidence: "No current reviewed source policy" } })) as RankSourceSnapshot[];
     const catalogEntries = (source: string) => rankingInput.catalogs.filter(catalog => catalog.source_id === source && catalog.complete_response).map(catalog => ({ data: catalog.entries }));
     const vercelCatalogs = catalogEntries("vercel-ai-gateway");
-    rankingResult = applyRankings({ facts: [...facts.values()], registryRows: upstream.registryRows, snapshots, catalogs: { openrouterCatalogs: catalogEntries("openrouter"), vercelCatalog: { data: vercelCatalogs.flatMap(catalog => catalog.data) } }, policy: rankingInput.policy, now: rankingInput.evaluation_date + "T00:00:00Z" });
+    const now = rankingInput.evaluation_date + "T00:00:00Z";
+    const dates = rankingDates(now, rankingInput.policy.window_days);
+    const goSnapshot = snapshots.find(snapshot => snapshot.source_id === "opencode-go-free" && snapshot.status === "success" && snapshot.complete_response);
+    const goIds = [...new Set(goSnapshot?.entries.flatMap(entry => entry.date && dates.includes(entry.date) && !entry.is_aggregate ? [entry.source_model_id] : []))].sort();
+    const openCodeDaily = options.fixture ? undefined : openCodeDailyIdentities(root, upstream.source.code_commit!, dates, goIds, upstream.registryRows);
+    const aaAssociationReviews = aaAssociationReviewsSchema.parse(await jsonOr<unknown>(path.join(configDir, "aa-model-associations.json"), []));
+    rankingResult = applyRankings({
+      facts: [...facts.values()], registryRows: upstream.registryRows, snapshots,
+      catalogs: { openrouterCatalogs: catalogEntries("openrouter"), vercelCatalog: { data: vercelCatalogs.flatMap(catalog => catalog.data) }, aaAssociationReviews, openCodeDaily },
+      policy: rankingInput.policy, now,
+    });
     for (const source of rankingResult.sources) sourcesById.set(source.id, source);
     for (const profile of rankingResult.profiles) profilesById.set(profile.id, profile);
     for (const entry of rankingResult.attribution) attribution.set(entry.source_id, entry);

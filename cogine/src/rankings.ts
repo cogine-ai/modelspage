@@ -35,7 +35,7 @@ const citationUrls: Record<string, string> = {
   "opencode-go-free": "https://opencode.ai/data",
 };
 const policyUrl = "https://github.com/cogine-ai/modelspage/blob/main/cogine/config/popularity-policy.json";
-type ObservedPoint = { source_model_id: string; date: string; metric: string; value: RankSourceEntry["value"]; denominator?: number; share: number; association_method: string };
+type ObservedPoint = { source_model_id: string; date: string; metric: string; value: RankSourceEntry["value"]; denominator?: number; share: number; association_method: string; association_evidence?: string };
 type ObservedSourcePoints = { source_id: string; snapshot_sha256: string; points: ObservedPoint[] };
 
 export function rankingDates(now: string, days = 7): string[] {
@@ -122,10 +122,15 @@ export function applyRankings(input: ApplyRankingsInput): RankingsResult {
         if (version === null || version < 0) invalidAaVersion = true;
         else aaVersions.add(version);
       }
+      const withinPopularityWindow = isP && entry.date && dates.includes(entry.date) && ["tokens", "total_tokens"].includes(entry.metric);
+      if (!isAa && !withinPopularityWindow) continue;
       const association = resolve(sourceId, entry);
-      if (association.status === "ambiguous") issues.push({ code: "ambiguous_source_identity", source_id: sourceId, detail: { source_model_id: entry.source_model_id, association } });
+      if (association.status === "ambiguous" || association.method === "opencode_date_identity_unavailable") {
+        const code = association.status === "ambiguous" ? "ambiguous_source_identity" : "unresolved_source_identity";
+        issues.push({ code, source_id: sourceId, detail: { source_model_id: entry.source_model_id, date: entry.date, association } });
+      }
       if (isAa && association.canonical_id && entry.metric === "artificial_analysis_intelligence_index") aaByCanonical.set(association.canonical_id, [...(aaByCanonical.get(association.canonical_id) ?? []), entry]);
-      if (!isP || !entry.date || !dates.includes(entry.date) || !["tokens", "total_tokens"].includes(entry.metric)) continue;
+      if (!withinPopularityWindow || !entry.date) continue;
       const duplicateKey = JSON.stringify([entry.source_model_id, entry.date]);
       if (seen.has(duplicateKey)) throw new Error("Duplicate source model/day token evidence cannot be counted twice");
       seen.add(duplicateKey);
@@ -147,7 +152,7 @@ export function applyRankings(input: ApplyRankingsInput): RankingsResult {
       if (!evidence.has(canonical)) evidence.set(canonical, new Map());
       const sourcePoints = evidence.get(canonical)!;
       if (!sourcePoints.has(sourceId)) sourcePoints.set(sourceId, { source_id: sourceId, snapshot_sha256: hashes.get(sourceId)!, points: [] });
-      sourcePoints.get(sourceId)!.points.push({ source_model_id: entry.source_model_id, date: entry.date, metric: entry.metric, value: entry.value, ...(denominator === undefined ? {} : { denominator }), share, association_method: association.method });
+      sourcePoints.get(sourceId)!.points.push({ source_model_id: entry.source_model_id, date: entry.date, metric: entry.metric, value: entry.value, ...(denominator === undefined ? {} : { denominator }), share, association_method: association.method, association_evidence: association.evidence });
       if (policy.weights[sourceId]! > 0) contributingSources.add(sourceId);
     }
   }
@@ -176,8 +181,9 @@ export function applyRankings(input: ApplyRankingsInput): RankingsResult {
       const headline = selectAaHeadline(canonical, candidates, aaVersions);
       const selected = profile ? headline.selected : null;
       if (selected && aaSnapshot!.retrieved_at) {
+        const association = resolve("artificial-analysis", selected);
         const configuration = { source_model_id: selected.source_model_id, source_slug: selected.source_slug ?? null, source_name: selected.display_name ?? null, configuration: /\(([^()]*)\)$/.exec(selected.display_name ?? "")?.[1] ?? null };
-        fact.capability = { state: "known", source_id: "artificial-analysis", retrieved_at: aaSnapshot!.retrieved_at, data_as_of: timestamp(aaSnapshot!.data_as_of) ? aaSnapshot!.data_as_of : null, value: { profile_id: profile!.id, score: Number(selected.value), model_snapshot: selected.source_model_id, inference_config: stableStringify(configuration).trim() }, evidence: stableStringify({ policy: "source-headline-v1", index_version: profile!.method_version, canonical_id: canonical, snapshot_sha256: hashes.get("artificial-analysis"), raw_sha256: aaSnapshot!.raw_files.map(file => file.sha256), selected_entry: { source_model_id: selected.source_model_id, source_slug: selected.source_slug, display_name: selected.display_name, metric: selected.metric, value: selected.value, index_version: selected.index_version }, alternatives: headline.configurations.map(entry => ({ source_model_id: entry.source_model_id, source_slug: entry.source_slug, configuration: /\(([^()]*)\)$/.exec(entry.display_name ?? "")?.[1] ?? null, value: entry.value })), configuration, association_method: resolve("artificial-analysis", selected).method }).trim() };
+        fact.capability = { state: "known", source_id: "artificial-analysis", retrieved_at: aaSnapshot!.retrieved_at, data_as_of: timestamp(aaSnapshot!.data_as_of) ? aaSnapshot!.data_as_of : null, value: { profile_id: profile!.id, score: Number(selected.value), model_snapshot: selected.source_model_id, inference_config: stableStringify(configuration).trim() }, evidence: stableStringify({ policy: "source-headline-v1", index_version: profile!.method_version, canonical_id: canonical, snapshot_sha256: hashes.get("artificial-analysis"), raw_sha256: aaSnapshot!.raw_files.map(file => file.sha256), selected_entry: { source_model_id: selected.source_model_id, source_slug: selected.source_slug, display_name: selected.display_name, metric: selected.metric, value: selected.value, index_version: selected.index_version }, alternatives: headline.configurations.map(entry => ({ source_model_id: entry.source_model_id, source_slug: entry.source_slug, configuration: /\(([^()]*)\)$/.exec(entry.display_name ?? "")?.[1] ?? null, value: entry.value })), configuration, association_method: association.method, association_evidence: association.evidence }).trim() };
       } else fact.capability = unknown(profile ? "No unique comparable AA source headline for this canonical model; missing is not zero" : "AA index version is missing or not comparable within one numeric version");
     }
     if (!protectedFact(fact.popularity) && activeP) {

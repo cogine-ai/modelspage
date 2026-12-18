@@ -50,7 +50,7 @@ export async function loadUpstream(root: string, verifications: ReleaseVerificat
   const supplementaryReviews = new Map(verifications.map((entry) => [identityKey(entry.identity), entry]));
   const facts: ModelFacts[] = [];
   const registryRows: MetricIdentityRow[] = [];
-  const weightsByCanonical = new Map<string, { url: string }[]>();
+  const labs = new Map<string, { name?: string; release_date?: string; weights?: { url: string }[] }>();
   for (const providerId of Object.keys(providers).sort()) {
     const provider = providers[providerId]!;
     for (const modelId of Object.keys(provider.models).sort()) {
@@ -58,12 +58,17 @@ export async function loadUpstream(root: string, verifications: ReleaseVerificat
       const authoredPath = path.join(root, "providers", providerId, "models", `${modelId}.toml`);
       const authored = Bun.TOML.parse(await Bun.file(authoredPath).text()) as { base_model?: string; release_date?: string };
       const canonicalId = model.canonical_id ?? authored.base_model;
-      if (canonicalId && !weightsByCanonical.has(canonicalId)) {
+      if (canonicalId && !labs.has(canonicalId)) {
         const lab = Bun.file(path.join(root, "models", `${canonicalId}.toml`));
-        const metadata = await lab.exists() ? Bun.TOML.parse(await lab.text()) as { weights?: { url: string }[] } : null;
-        weightsByCanonical.set(canonicalId, metadata?.weights ?? []);
+        const metadata = await lab.exists() ? Bun.TOML.parse(await lab.text()) : {};
+        labs.set(canonicalId, metadata);
       }
-      registryRows.push({ provider_id: providerId, id: modelId, name: model.name, canonical_id: canonicalId, weights: canonicalId ? weightsByCanonical.get(canonicalId) : [] });
+      const lab = canonicalId ? labs.get(canonicalId) : undefined;
+      registryRows.push({
+        provider_id: providerId, id: modelId, name: model.name, canonical_id: canonicalId, weights: lab?.weights ?? [],
+        canonical_name: lab?.name,
+        canonical_release_date: lab?.release_date && validCalendarDate(lab.release_date, "day") ? lab.release_date : undefined,
+      });
       for (const protocol of Object.keys(model.api).sort()) {
         const identity: Identity = { provider: providerId, request_model_id: modelId, scope: { route: "public", region: "global", plan: "public", protocol } };
         const review = supplementaryReviews.get(identityKey(identity));

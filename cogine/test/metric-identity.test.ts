@@ -83,3 +83,33 @@ test("canonical projection returns only existing identities, retaining protocol 
   expect(canonicalMetricTargets(facts, "missing")).toEqual([]);
   expect(JSON.stringify(facts)).toBe(before);
 });
+
+test("AA version reuse requires scoped review and cannot borrow an earlier approved ID", () => {
+  const reg = buildMetricIdentityRegistry([
+    ...registry().records.filter(row => row.provider_id !== "other"),
+    { provider_id: "opencode-go", id: "alpha-1214", canonical_id: "lab/alpha-1214" },
+  ]);
+  const previous = { source_model_id: "a", source_slug: "alpha", display_name: "Alpha (Max)" };
+  const refreshed = { ...previous, source_model_id: "b", display_name: "Alpha 1214 (Max)" };
+  const future = { ...refreshed, display_name: "Alpha 1220 (Max)" };
+  const review = { ...refreshed, canonical_id: "lab/alpha-1214", evidence: "reviewed AA record", reviewed_at: "2026-12-17T02:00:00Z" };
+  const resolve = createSourceIdentityResolver(reg, { aaAssociationReviews: [review] });
+  expect(resolve("artificial-analysis", previous).canonical_id).toBe("lab/alpha");
+  expect(createSourceIdentityResolver(reg)("artificial-analysis", refreshed)).toMatchObject({ status: "ambiguous", canonical_id: null });
+  expect(resolve("artificial-analysis", refreshed)).toMatchObject({ canonical_id: "lab/alpha-1214", method: "aa_reviewed_source_record" });
+  expect(resolve("artificial-analysis", { ...refreshed, associations: { openrouter_api_id: "lab/alpha" } })).toMatchObject({ status: "ambiguous", canonical_id: null });
+  expect(resolve("artificial-analysis", { ...refreshed, source_model_id: "c" }).canonical_id).toBeNull();
+  expect(resolve("artificial-analysis", { ...refreshed, source_slug: "alpha-1214" }).canonical_id).toBe("lab/alpha-1214");
+  expect(resolve("artificial-analysis", future).canonical_id).toBeNull();
+  expect(resolve("artificial-analysis", { ...future, source_model_id: "d" }).canonical_id).toBeNull();
+});
+
+test("AA can retain a disambiguated slug when the title omits a preview qualifier", () => {
+  const reg = buildMetricIdentityRegistry([
+    ...registry().records,
+    { provider_id: "opencode-go", id: "alpha-preview", canonical_id: "lab/alpha-preview" },
+  ]);
+  expect(createSourceIdentityResolver(reg)("artificial-analysis", {
+    source_model_id: "aa-preview", source_slug: "alpha-preview", display_name: "Alpha",
+  }).canonical_id).toBe("lab/alpha-preview");
+});
