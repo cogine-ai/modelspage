@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
-import { RenderedPages, ProvidersV2 as providersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../../packages/web/src/render.tsx";
+import { RenderedPages, Models, ProvidersV2 as providersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../../packages/web/src/render.tsx";
+import { buildRssFeed } from "../../packages/web/src/rss.ts";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
@@ -95,6 +96,7 @@ for (const [route, rendered] of RenderedPages) {
 }
 
 await Bun.write("./dist/search-index.json", SearchIndexJson);
+await Bun.write("./dist/rss.xml", buildRssFeed(Models));
 
 for (const [route, content] of AdditionalFiles) {
   await Bun.write(path.join("./dist", route.replace(/^\//, "")), content);

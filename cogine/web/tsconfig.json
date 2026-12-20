@@ -6,5 +6,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "../../packages/web/src/**/*.ts", "../../packages/web/src/**/*.tsx", "../../packages/web/script/**/*.ts"]
+  "include": ["./**/*.ts", "./**/*.tsx", "../../packages/web/src/**/*.ts", "../../packages/web/src/**/*.tsx", "../../packages/web/script/**/*.ts"],
+  "exclude": ["../../packages/web/script/build.ts", "../../packages/web/src/server.ts"]
 }

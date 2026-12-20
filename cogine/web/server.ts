@@ -1,5 +1,6 @@
 import Index from "../../packages/web/index.html";
-import { getRenderedPage, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../../packages/web/src/render.tsx";
+import { getRenderedPage, Models, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../../packages/web/src/render.tsx";
+import { buildRssFeed } from "../../packages/web/src/rss.ts";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
@@ -18,6 +19,10 @@ import { includesLegacy } from "./catalog-options.ts";
 const webSourceDir = path.resolve(import.meta.dir, "../../packages/web/src");
 const ShardsV2 = buildProviderShardsV2(ProvidersV2);
 const ShardsV2Map = new Map(Object.entries(ShardsV2));
+const rssFeed = buildRssFeed(Models);
+const rssResponse = () => new Response(rssFeed, {
+  headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+});
 
 const assetPort = Number(Bun.env.ASSET_PORT ?? 16000);
 
@@ -146,6 +151,8 @@ Bun.serve({
           "Cache-Control": "public, max-age=3600",
         },
       }),
+    "/rss": rssResponse,
+    "/rss.xml": rssResponse,
     "/api.json": (req) => catalogResponse(req, "api"),
     "/models.json": (req) => catalogResponse(req, "models"),
     "/catalog.json": (req) => catalogResponse(req, "catalog"),

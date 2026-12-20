@@ -32,6 +32,7 @@ const server = Bun.serve({
     let pathname: string;
     try { pathname = decodeURIComponent(url.pathname); } catch { return new Response("Invalid path", { status: 400 }); }
     const relative = pathname === "/" ? "_index.html"
+      : pathname === "/rss" ? "rss.xml"
       : pathname === "/experimental/v2.0/index.json" ? `_experimental_v2.0_index${optInSuffix(includedOptIn(url.searchParams))}.json`
       : pathname.slice(1);
     const path = resolve(root, relative);
@@ -44,7 +45,9 @@ const server = Bun.serve({
       const html = (await file.text()).replaceAll('content="/social-share.png"', `content="${url.origin}/social-share.png"`);
       return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
-    return new Response(file);
+    return relative === "rss.xml"
+      ? new Response(file, { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } })
+      : new Response(file);
   },
 });
 console.log(`Modelspage local preview: http://${server.hostname}:${server.port}`);
