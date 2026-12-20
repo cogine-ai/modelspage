@@ -1111,6 +1111,7 @@ function ProviderModelsTable(props: {
           const lab = canonical
             ? { id: canonical.labId, name: canonical.labName }
             : undefined;
+          const deprecated = entry.model.status === "deprecated";
 
           return (
             <tr
@@ -1134,6 +1135,7 @@ function ProviderModelsTable(props: {
                   ) : (
                     <span class="subtle">Provider-specific</span>
                   )}
+                  {deprecated && <span class="deprecated-badge">Deprecated</span>}
                 </th>
               )}
               {showLab && (
@@ -1146,6 +1148,9 @@ function ProviderModelsTable(props: {
                   value={entry.modelId}
                   copyValue={`${entry.providerId}/${entry.modelId}`}
                 />
+                {props.mode === "model" && deprecated && (
+                  <span class="deprecated-badge">Deprecated</span>
+                )}
               </td>
               <td class="numeric" data-sort={sortNumber(entry.model.limit.context)}>
                 {formatNumber(entry.model.limit.context)}
