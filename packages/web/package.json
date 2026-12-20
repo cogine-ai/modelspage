@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@models.dev/web",
   "scripts": {
-    "dev": "bun run --hot ./src/server.ts",
-    "build": "./script/build.ts"
+    "dev": "bun run --hot ../../cogine/web/server.ts",
+    "build": "bun ../../cogine/web/build.ts"
   },
   "dependencies": {
     "@tanstack/virtual-core": "^3.14.0",
