@@ -1,22 +1,34 @@
 import Index from "../index.html";
-import { getRenderedPage, ProvidersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "./render";
+import { getRenderedPage, Models, Providers, SearchIndexJson, renderDocument } from "./render";
+import { buildRssFeed } from "./rss.js";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
   filterCatalogByModelType,
   filterModelsByModelType,
   filterProvidersByModelType,
+  generateV2,
   InvalidModelTypeError,
   includedOptIn,
   parseModelTypes,
   providerView,
 } from "@models.dev/core";
 import path from "path";
-import { additionalContentType, siteAssets } from "../../../cogine/web/site.ts";
-import { includesLegacy } from "../../../cogine/web/catalog-options.ts";
 
+const ProvidersV2 = await generateV2(
+  path.join(import.meta.dir, "..", "..", "..", "providers"),
+);
 const ShardsV2 = buildProviderShardsV2(ProvidersV2);
 const ShardsV2Map = new Map(Object.entries(ShardsV2));
+
+const RssFeed = buildRssFeed(Models);
+const rssResponse = () =>
+  new Response(RssFeed, {
+    headers: {
+      "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
 
 const assetPort = Number(Bun.env.ASSET_PORT ?? 16000);
 
@@ -32,13 +44,13 @@ Bun.serve({
       return new Response(file);
     },
     "/favicon.svg": () =>
-      new Response(Bun.file(siteAssets.get("/favicon.svg")!), {
+      new Response(Bun.file(path.join(import.meta.dir, "..", "public/favicon.svg")), {
         headers: {
           "Content-Type": "image/svg+xml",
         },
       }),
     "/social-share.png": () =>
-      new Response(Bun.file(siteAssets.get("/social-share.png")!), {
+      new Response(Bun.file(path.join(import.meta.dir, "..", "public/social-share.png")), {
         headers: {
           "Content-Type": "image/png",
         },
@@ -145,6 +157,8 @@ Bun.serve({
           "Cache-Control": "public, max-age=3600",
         },
       }),
+    "/rss": rssResponse,
+    "/rss.xml": rssResponse,
     "/api.json": (req) => catalogResponse(req, "api"),
     "/models.json": (req) => catalogResponse(req, "models"),
     "/catalog.json": (req) => catalogResponse(req, "catalog"),
@@ -155,27 +169,25 @@ function catalogResponse(
   req: Request,
   endpoint: "api" | "models" | "catalog" | "experimental_v2.0_api",
 ) {
-  const url = new URL(req.url);
   let filter;
   try {
-    filter = parseModelTypes(url.searchParams.getAll("type").join(","));
+    filter = parseModelTypes(new URL(req.url).searchParams.getAll("type").join(","));
   } catch (error) {
     if (!(error instanceof InvalidModelTypeError)) throw error;
     return Response.json({ error: error.message }, { status: 400 });
   }
 
-  const catalog = includesLegacy(url) ? CatalogWithLegacy : CatalogV1;
   const value = endpoint === "experimental_v2.0_api"
     ? filterProvidersByModelType(
-        providerView(ProvidersV2, includedOptIn(url.searchParams)),
+        providerView(ProvidersV2, includedOptIn(new URL(req.url).searchParams)),
         filter === "default" ? "all" : filter,
       )
     : endpoint === "api"
-      ? filterProvidersByModelType(catalog.providers, filter)
+      ? filterProvidersByModelType(Providers, filter)
       : endpoint === "models"
-        ? filterModelsByModelType(catalog.models, filter)
+        ? filterModelsByModelType(Models, filter)
         : filterCatalogByModelType(
-            catalog,
+            { models: Models, providers: Providers },
             filter,
           );
 
@@ -202,14 +214,6 @@ const server = Bun.serve({
     }
 
     const url = new URL(req.url);
-    const siteAsset = siteAssets.get(url.pathname);
-    if (siteAsset) return new Response(Bun.file(siteAsset));
-    const additionalFile = AdditionalFiles.get(url.pathname);
-    if (additionalFile !== undefined) {
-      return new Response(additionalFile, {
-        headers: { "Content-Type": additionalContentType(url.pathname) },
-      });
-    }
     const rendered = getRenderedPage(url.pathname);
     if (rendered !== undefined) {
       const shellUrl = new URL(url);
@@ -218,7 +222,7 @@ const server = Bun.serve({
       shellUrl.search = "";
 
       let html = await fetch(shellUrl.toString(), req).then((r) => r.text());
-      html = renderDocument(html, rendered, url.pathname, url.origin);
+      html = renderDocument(html, rendered);
       return new Response(html, {
         headers: {
           "Content-Type": "text/html",

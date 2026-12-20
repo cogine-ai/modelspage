@@ -42,7 +42,7 @@ if (current.status !== 404) {
 }
 const { bundle } = await build({ root, publishedAt: clock, sequence: 1, outDir });
 const catalog = resolve(outDir, `v1/revisions/${bundle.revision}/catalog.json`);
-const child = Bun.spawn([process.execPath, "script/build.ts"], {
+const child = Bun.spawn([process.execPath, resolve(root, "cogine/web/build.ts")], {
   cwd: resolve(root, "packages/web"),
   env: { ...process.env, MODELSPAGE_WEB_MODE: "public", MODELSPAGE_WEB_CATALOG: catalog, MODELSPAGE_WEB_PREVIOUS_RANKINGS: previousPath },
   stdout: "inherit", stderr: "inherit",

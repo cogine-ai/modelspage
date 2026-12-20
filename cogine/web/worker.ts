@@ -160,6 +160,13 @@ async function publicDataResponse(request: Request, env: Env) {
 async function route(request: Request, env: Env) {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/v1/")) return publicDataResponse(request, env);
+  if (url.pathname === "/rss" || url.pathname === "/rss.xml") {
+    const feed = await env.ASSETS.fetch(assetRequest(request, "/rss.xml"));
+    if (!feed.ok) return feed;
+    const headers = new Headers(feed.headers);
+    headers.set("Content-Type", "application/rss+xml; charset=utf-8");
+    return new Response(feed.body, { status: feed.status, headers });
+  }
   const endpoint: Endpoint | undefined = url.pathname === "/api.json" ? "api" : url.pathname === "/models.json" ? "models" : url.pathname === "/catalog.json" ? "catalog" : url.pathname === "/experimental/v2.0/api.json" ? "experimental_v2.0_api" : undefined;
   if (endpoint || url.pathname === "/model-schema.json") {
     let filter: ModelTypeFilter;

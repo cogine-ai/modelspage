@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
 
-import { RenderedPages, ProvidersV2 as providersV2, CatalogV1, CatalogWithLegacy, SearchIndexJson, renderDocument, AdditionalFiles } from "../src/render";
+import { RenderedPages, Providers, Models, SearchIndexJson, renderDocument } from "../src/render";
+import { buildRssFeed } from "../src/rss";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
   filterCatalogByModelType,
   filterProvidersByModelType,
+  generateV2,
   MODEL_TYPES,
   optInSets,
   optInSuffix,
@@ -16,23 +18,16 @@ import {
 } from "@models.dev/core";
 import fs from "fs/promises";
 import path from "path";
-import { licenseBanner, siteAssets } from "../../../cogine/web/site.ts";
 
 await fs.rm("./dist", { recursive: true, force: true });
 await Bun.build({
   entrypoints: ["./index.html"],
   outdir: "dist",
   target: "bun",
-  banner: licenseBanner,
 });
 
 for await (const file of new Bun.Glob("./public/*").scan()) {
-  if (["./public/favicon.svg", "./public/social-share.png"].includes(file)) continue;
   await Bun.write(file.replace("./public/", "./dist/"), Bun.file(file));
-}
-
-for (const [route, source] of siteAssets) {
-  await Bun.write(path.join("./dist", route.slice(1)), Bun.file(source));
 }
 
 // Copy provider logos to dist/logos/
@@ -91,31 +86,28 @@ for (const [route, rendered] of RenderedPages) {
     : path.join("./dist", route, "index.html");
 
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  await Bun.write(filePath, renderDocument(template, rendered, route));
+  await Bun.write(filePath, renderDocument(template, rendered));
 }
 
 await Bun.write("./dist/search-index.json", SearchIndexJson);
 
-for (const [route, content] of AdditionalFiles) {
-  await Bun.write(path.join("./dist", route.replace(/^\//, "")), content);
-}
+await Bun.write("./dist/_rss.xml", buildRssFeed(Models));
 
+const catalog = { models: Models, providers: Providers };
 const variants: Array<[suffix: string, filter: ModelTypeFilter]> = [
   ["", "default"],
   ["-all", "all"],
-  ...MODEL_TYPES.map((type): [string, ModelTypeFilter] => [`-${type}`, [type]]),
+  ...MODEL_TYPES.map((type) => [`-${type}`, [type]] as const),
 ];
 
+const providersV2 = await generateV2(providersDir);
+
 for (const [suffix, filter] of variants) {
-  const filtered = filterCatalogByModelType(CatalogV1, filter);
+  const filtered = filterCatalogByModelType(catalog, filter);
   await Bun.write(`./dist/_api${suffix}.json`, JSON.stringify(filtered.providers));
   await Bun.write(`./dist/_models${suffix}.json`, JSON.stringify(filtered.models));
   await Bun.write(`./dist/_catalog${suffix}.json`, JSON.stringify(filtered));
-  const withLegacy = filterCatalogByModelType(CatalogWithLegacy, filter);
-  await Bun.write(`./dist/_api-legacy${suffix}.json`, JSON.stringify(withLegacy.providers));
-  await Bun.write(`./dist/_models-legacy${suffix}.json`, JSON.stringify(withLegacy.models));
-  await Bun.write(`./dist/_catalog-legacy${suffix}.json`, JSON.stringify(withLegacy));
-  // v2 includes all model types by default, within the selected provider view.
+  // v2 returns every model by default.
   for (const included of optInSets()) {
     await Bun.write(
       `./dist/_experimental_v2.0_api${optInSuffix(included)}${suffix}.json`,
@@ -154,12 +146,3 @@ for (const included of optInSets()) {
 }
 
 await fs.rm("./dist/index.html", { force: true });
-
-if (process.env.MODELSPAGE_WEB_MODE === "public") {
-  await fs.copyFile("./dist/_index.html", "./dist/index.html");
-  await Bun.write("./dist/404.html", "<!doctype html><meta charset=\"utf-8\"><title>Not found | Modelspage</title><main><h1>Not found</h1><a href=\"/models\">Models</a></main>");
-  const worker = await Bun.build({ entrypoints: ["../../cogine/web/worker.ts"], target: "browser", format: "esm", minify: true, banner: licenseBanner });
-  if (!worker.success) throw new Error("Public web routing worker failed to build");
-  await Bun.write("./dist/_worker.js", worker.outputs[0]!);
-  await Bun.write("./dist/_routes.json", JSON.stringify({ version: 1, include: ["/*"], exclude: ["/logos/*", "/source-logos/*", "/licenses/*", "/*.js", "/*.css", "/favicon*.svg", "/social-share.png"] }));
-}
