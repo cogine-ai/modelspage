@@ -1,1 +1,244 @@
-[]
+[
+  {
+    "id": "pr65-hyper-deepseek-v4.1-flash-1214-economy-chat-completions-release",
+    "identity": {"provider":"hyper","request_model_id":"deepseek-v4.1-flash-1214-economy","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "release",
+    "action": "withdraw",
+    "reason": "The upstream sync converts the creation timestamp to 1970-01-01. This epoch placeholder supplies no model release date.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/hyper/models/deepseek-v4.1-flash-1214-economy.toml#L5 and https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/packages/core/src/sync/providers/hyper.ts#L163",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 1
+  },
+  {
+    "id": "pr65-hyper-glm-5.4-economy-chat-completions-release",
+    "identity": {"provider":"hyper","request_model_id":"glm-5.4-economy","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "release",
+    "action": "withdraw",
+    "reason": "The upstream sync converts the creation timestamp to 1970-01-01. This epoch placeholder supplies no model release date.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/hyper/models/glm-5.4-economy.toml#L5 and https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/packages/core/src/sync/providers/hyper.ts#L163",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 2
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-chat-completions-capability",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 3
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-chat-completions-popularity",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 4
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-messages-capability",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"messages"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 5
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-messages-popularity",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"messages"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 6
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-responses-capability",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"responses"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 7
+  },
+  {
+    "id": "pr65-munito-munito-deepseek-v4.1-flash-1017-abliterated-responses-popularity",
+    "identity": {"provider":"munito","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"responses"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 8
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-chat-completions-capability",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 9
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-chat-completions-popularity",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 10
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-messages-capability",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"messages"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 11
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-messages-popularity",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"messages"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 12
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-responses-capability",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"responses"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 13
+  },
+  {
+    "id": "pr65-munito-eu-munito-deepseek-v4.1-flash-1017-abliterated-responses-popularity",
+    "identity": {"provider":"munito-eu","request_model_id":"munito/deepseek-v4.1-flash-1017-abliterated","scope":{"route":"public","region":"global","plan":"public","protocol":"responses"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1017. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/munito-eu/models/munito/deepseek-v4.1-flash-1017-abliterated.toml#L3-L18",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 14
+  },
+  {
+    "id": "pr65-saygm-deepseek-v4.1-flash-1214-uncensored-tee-chat-completions-capability",
+    "identity": {"provider":"saygm","request_model_id":"deepseek-v4.1-flash-1214-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1214. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/deepseek-v4.1-flash-1214-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 15
+  },
+  {
+    "id": "pr65-saygm-deepseek-v4.1-flash-1214-uncensored-tee-chat-completions-popularity",
+    "identity": {"provider":"saygm","request_model_id":"deepseek-v4.1-flash-1214-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from deepseek/deepseek-v4.1-flash-1214. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/deepseek-v4.1-flash-1214-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 16
+  },
+  {
+    "id": "pr65-saygm-gemma-4-31b-heretic-tee-chat-completions-capability",
+    "identity": {"provider":"saygm","request_model_id":"gemma-4-31b-heretic-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from google/gemma-4-31b-it. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/gemma-4-31b-heretic-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 17
+  },
+  {
+    "id": "pr65-saygm-gemma-4-31b-heretic-tee-chat-completions-popularity",
+    "identity": {"provider":"saygm","request_model_id":"gemma-4-31b-heretic-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from google/gemma-4-31b-it. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/gemma-4-31b-heretic-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 18
+  },
+  {
+    "id": "pr65-saygm-glm-5.3-flash-uncensored-tee-chat-completions-capability",
+    "identity": {"provider":"saygm","request_model_id":"glm-5.3-flash-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from zhipuai/glm-5.3-flash. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/glm-5.3-flash-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 19
+  },
+  {
+    "id": "pr65-saygm-glm-5.3-flash-uncensored-tee-chat-completions-popularity",
+    "identity": {"provider":"saygm","request_model_id":"glm-5.3-flash-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from zhipuai/glm-5.3-flash. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/glm-5.3-flash-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 20
+  },
+  {
+    "id": "pr65-saygm-qwen3.8-27b-uncensored-tee-chat-completions-capability",
+    "identity": {"provider":"saygm","request_model_id":"qwen3.8-27b-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "capability",
+    "action": "withdraw",
+    "reason": "The served weights differ from alibaba/qwen3.8-27b. Its benchmark score cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/qwen3.8-27b-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 21
+  },
+  {
+    "id": "pr65-saygm-qwen3.8-27b-uncensored-tee-chat-completions-popularity",
+    "identity": {"provider":"saygm","request_model_id":"qwen3.8-27b-uncensored-tee","scope":{"route":"public","region":"global","plan":"public","protocol":"chat-completions"}},
+    "field": "popularity",
+    "action": "withdraw",
+    "reason": "The served weights differ from alibaba/qwen3.8-27b. Its token usage cannot be attributed to this derivative.",
+    "evidence": "https://github.com/anomalyco/models.dev/blob/c000929818ae29b14d162df180ca00bf62db568d/providers/saygm/models/qwen3.8-27b-uncensored-tee.toml#L3-L16",
+    "reviewed_by": "Codex (cogine-ai/modelspage#65)",
+    "reviewed_at": "2026-12-23T17:37:21Z",
+    "sequence": 22
+  }
+]

@@ -67,12 +67,12 @@ type Candidate<T> = { identity: Identity; fact: Fact<T> };
 function consensus<T>(candidates: Candidate<T>[], usable: (fact: Fact<T>) => boolean, fingerprint: (fact: Fact<T>) => string = fact => fact.state === "known" ? stableStringify({ source_id: fact.source_id, value: fact.value }) : ""): { fact: Fact<T>; identities: Identity[] } {
   // A canonical row reports evidence already attached to explicit member identities.
   // It never writes the selected fact into another Provider's model record.
-  const protectedCandidates = candidates.filter(candidate => candidate.fact.state === "withdrawn" || candidate.fact.state === "conflict");
-  if (protectedCandidates.length) {
-    const first = protectedCandidates[0]!;
-    return { fact: structuredClone(first.fact), identities: protectedCandidates.map(candidate => structuredClone(candidate.identity)) };
-  }
-  const known = candidates.filter(candidate => usable(candidate.fact));
+  // A withdrawal applies to one exact Provider identity. Other members may
+  // still have evidence. An unresolved conflict always blocks consensus.
+  const active = candidates.filter(candidate => candidate.fact.state !== "withdrawn");
+  const blocked = active.length ? active.filter(candidate => candidate.fact.state === "conflict") : candidates;
+  if (blocked.length) return { fact: structuredClone(blocked[0]!.fact), identities: blocked.map(candidate => structuredClone(candidate.identity)) };
+  const known = active.filter(candidate => usable(candidate.fact));
   if (!known.length) return { fact: unknown("No comparable observation associated with a current exact Provider member"), identities: [] };
   const distinct = new Set(known.map(candidate => fingerprint(candidate.fact)));
   if (distinct.size !== 1) return { fact: { state: "conflict", reason: "Associated Provider records disagree within the selected metric; no best-score selection" }, identities: known.map(candidate => structuredClone(candidate.identity)) };

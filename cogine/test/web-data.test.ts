@@ -49,6 +49,27 @@ test("web capability consensus ignores citation wording while preserving real sc
   expect(buildRankingDataset(data, metadata(["alpha"]), hosted, options).models[0]!.c).toBeNull();
 });
 
+test("a withdrawn variant cannot supply or erase the base model's independent observations", () => {
+  const hosted = providers(["alpha"]);
+  hosted["provider-b"] = { name: "B", models: { variant: { canonical_model_id: "lab/alpha" } } };
+  const base = canonical("alpha", { capability: capability(30), popularity: popularity(2) });
+  const variant = canonical("alpha", { identity: identity("variant", "provider-b"), capability: capability(99), popularity: popularity(1) });
+  const data = input([base, variant]);
+  for (const field of ["capability", "popularity"] as const) {
+    data.corrections.push({ id: field, identity: variant.identity, field, action: "withdraw", sequence: 1,
+      reviewed_at: timestamp, reviewed_by: "test", reason: "Different weights", evidence: "Synthetic variant" });
+  }
+  const row = () => buildRankingDataset(data, metadata(["alpha"]), hosted, options).models[0]!;
+  expect(row()).toMatchObject({ c: 30, popularity: base.popularity,
+    evidence_refs: { capability: [base.identity], popularity: [base.identity] } });
+  base.capability = { state: "conflict", reason: "Unresolved score" };
+  expect(row().capability.state).toBe("conflict");
+  base.capability = unknown("No current evaluation");
+  expect(row()).toMatchObject({ c: null, capability: { state: "unknown" }, evidence_refs: { capability: [] } });
+  data.facts = [variant];
+  expect(row()).toMatchObject({ c: null, p: null, capability: { state: "withdrawn" }, popularity: { state: "withdrawn" } });
+});
+
 test("local preview retains real weighted union observations and source usage without producing a publication bundle", () => {
   const fact: Popularity = { source_id: "fixture", source_model_id: "lab/alpha", ranking_eligible: true, position: 1, weighted: { method_id: "fixture", score: 4.2, dates: ["2026-10-24"], weights: { openrouter: 0.6, "vercel-ai-gateway": 0.3, "opencode-go-free": 0.1 }, sources: { openrouter: { weight: 0.6, score: 7, contribution: 4.2, observed_days: 1, missing_days: [], daily_shares: { "2026-10-24": 7 } }, "vercel-ai-gateway": { weight: 0.3, score: null, contribution: null, observed_days: 0, missing_days: ["2026-10-24"], daily_shares: { "2026-10-24": null } }, "opencode-go-free": { weight: 0.1, score: null, contribution: null, observed_days: 0, missing_days: ["2026-10-24"], daily_shares: { "2026-10-24": null } } } } };
   const data = input([canonical("alpha", { capability: capability(30), popularity: known(fact) })]);
